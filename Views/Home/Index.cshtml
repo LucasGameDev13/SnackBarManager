@@ -1,8 +1,111 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
-}
+﻿@using SnackBarManager.Models
+@model IEnumerable<Finance>
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+
+<div class="row mt-5">
+
+
+    <div class="text-center">
+        <a asp-action="CreateTransaction" asp-controller="Home" class="btn btn-success">Add Transaction</a>
+        <a asp-action="CreateCategory" asp-controller="Home" class="btn btn-warning">Add Category</a>
+        <a asp-action="FinalTotalValue" asp-controller="Home" class="btn btn-info">Analyse Values</a>
+    </div>
+    
+    <div class="col-md-2">
+        <form asp-action="Filter" asp-controller="Home" method="post">
+
+
+            <div class="mb-3">
+                <label class="form-label">Categories: </label>
+                <select name="filter"
+                        class="form-select"
+                        asp-items="@(new SelectList(ViewBag.Categories, "CategoryId", "Name", ViewBag.Filters.CategoryId))">
+
+                    <option value="all">All</option>
+
+                </select>
+            </div>
+
+
+            <div class="mb-3">
+                <label class="form-label">Operation Date: </label>
+                <select name="filter"
+                        class="form-select"
+                        asp-items="@(new SelectList(ViewBag.OperationsDates, "Key", "Value", ViewBag.Filters.OperationDate))">
+
+                    <option value="all">All</option>
+
+                </select>
+            </div>
+
+
+            <div class="mb-3">
+                <label class="form-label">Transaction: </label>
+                <select name="filter"
+                        class="form-select"
+                        asp-items="@(new SelectList(ViewBag.Transactions, "TransactionId", "TransactionType", ViewBag.Filters.TransactionId))">
+                    <option value="all">All</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn-primary btn w-100 mb-2">Filter</button>
+
+            <a asp-action="Index" asp-route-id="" class="btn-primary btn w-100">Clear</a>
+
+        </form>
+
+    </div>
+
+    <div class="col-md-10">
+
+        <table class="table table-light table-bordered mt-2">
+
+            <thead>
+
+                <tr>
+                    <th>Description</th>
+                    <th>Category</th>
+                    <th>Operation Date</th>
+                    <th>Transaction</th>
+                    <th>Value</th>
+                    <th class="w-25"></th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                @foreach(Finance finance in Model)
+                {
+                    <tr>
+                        <td>@finance.Description</td>
+
+                        <td>@finance.Category.Name</td>
+
+                        <td>@finance.OperationDate.ToString("dd/MM/yyyy")</td>
+
+                        @if (finance.Transaction.TransactionType == "Income")
+                        {
+                            <td style="color: green; font-weight: bold">@finance.Transaction.TransactionType</td>
+                        }
+                        else
+                        {
+                            <td style="color: red; font-weight: bold">@finance.Transaction.TransactionType</td>
+                        }
+
+                        <td>R$ @finance.Value.ToString("F")</td>
+
+                        <td>
+                            <a asp-action="RemoveTransaction" asp-controller="Home" asp-route-id="@finance.Id" class="btn btn-danger">Remove</a>
+                        </td>
+
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+    </div> 
+
 </div>

@@ -1,0 +1,48 @@
+﻿@using SnackBarManager.Models
+@model Finance
+
+<h2>Finance</h2>
+
+<div asp-validation-summary="All" class="text-danger"></div>
+
+<form asp-action="CreateTransaction" asp-controller="Home" method="post">
+    
+    <div class="mb-3">
+        <label class="form-label">Description: </label>
+        <input class="form-control" type="text" asp-for="Description" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Value (R$): </label>
+        <input class="form-control" type="number" asp-for="Value" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Category: </label>
+        <select asp-for="CategoryId" class="form-select" asp-items="@(new SelectList(ViewBag.Categories, "CategoryId", "Name"))">
+
+            <option value=""></option>
+
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Operation Date: </label>
+        <input class="form-control" type="date" asp-for="OperationDate" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Transaction: </label>
+        <select asp-for="TransactionId" class="form-select" asp-items="@(new SelectList(ViewBag.Transactions, "TransactionId", "TransactionType"))">
+
+            <option value=""></option>
+
+        </select>
+    </div>
+    
+    <button type="submit" class="btn btn-success w-100 mb-2">Add</button>
+
+    <a asp-action="Index" class="btn btn-danger w-100">Cancel</a>
+
+</form>
+
