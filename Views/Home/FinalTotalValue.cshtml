@@ -1,0 +1,107 @@
+﻿@using SnackBarManager.Models
+@model List<FinanceRegisters>
+
+<div class="row mt-5">
+
+    <a asp-action="Index" asp-controller="Home" class="btn btn-info w-100 mb-5">Back</a>
+
+    <div class="col-md-4">
+
+        <h2>Earnings</h2>
+
+        <table class="table table-bordered mt-2">
+
+            <thead class="table-success">
+
+            <th>Category</th>
+            <th>Transaction</th>
+            <th>Value</th>
+
+            </thead>
+
+            <tbody>
+
+                @if (Model.Count() > 0)
+                {
+                    @foreach (var earn in Model.Where(x => x.TransationName == "Income").ToList())
+                    {
+                        <tr>
+                            <td>@earn.CategoryName</td>
+                            <td>@earn.TransationName</td>
+                            <td>R$ @earn.CategoryAmount</td>
+                        </tr>
+                    }
+                }
+
+            </tbody>
+
+        </table>
+    </div>
+
+    <div class="col-md-4">
+
+        <h2>Expenses</h2>
+
+        <table class="table table-bordered mt-2">
+
+            <thead class="table-danger">
+
+            <th>Category</th>
+            <th>Transaction</th>
+            <th>Value</th>
+
+            </thead>
+
+            <tbody>
+
+                @if (Model.Count() > 0)
+                {
+                    @foreach (var earn in Model.Where(x => x.TransationName == "Expense").ToList())
+                    {
+                        <tr>
+                            <td>@earn.CategoryName</td>
+                            <td>@earn.TransationName</td>
+                            <td>R$ @earn.CategoryAmount</td>
+                        </tr>
+                    }
+                }
+
+            </tbody>
+
+        </table>
+    </div>
+
+    <div class="col-md-4">
+
+        <h2>Totals</h2>
+
+        <table class="table table-bordered mt-2">
+
+            <thead class="table-dark">
+
+            <th>Expenses</th>
+            <th>Earnings</th>
+            <th>Difference</th>
+
+            </thead>
+
+            <tbody>
+
+                @if (Model.Count() > 0)
+                {
+                    <tr>
+
+                        <td>R$ @Model.First().Expenses</td>
+                        <td>R$ @Model.First().Earnings</td>
+                        <td>R$ @Model.First().Diference</td>
+
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+    </div>
+
+</div>
+

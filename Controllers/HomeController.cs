@@ -85,6 +85,61 @@ namespace SnackBarManager.Controllers
             return RedirectToAction("Index");
         }
 
+        public IActionResult CreateCategory()
+        {
+            var category = new Category { CategoryId = "category" };
+
+            return View(category);
+        }
+
+        public IActionResult FinalTotalValue()
+        {
+            var results = from g in _context.Finance
+                          .Include(x => x.Category)
+                          .Include(x => x.Transaction)
+                          .ToList()
+                          group g by new { g.CategoryId, g.TransactionId } into total
+                          select new
+                          {
+                              CategoryName = total.First().Category.Name,
+                              TransactionName = total.First().Transaction.TransactionType,
+                              OperationDate = total.First().OperationDate,
+                              Total = total.Sum(c => c.Value)
+                          };
+
+            var earnings = _context.Finance.Include(x => x.Category)
+                                            .Include(x => x.Transaction)
+                                            .Where(x => x.TransactionId == "incomes")
+                                            .Sum(x => x.Value);
+
+            var expenses = _context.Finance.Include(x => x.Category)
+                                            .Include(x => x.Transaction)
+                                            .Where(x => x.TransactionId == "expenses")
+                                            .Sum(x => x.Value);
+
+            var differences = earnings - expenses;
+
+            List<FinanceRegisters> financeRegisters = new List<FinanceRegisters>();
+
+            foreach (var result in results)
+            {
+                var register = new FinanceRegisters()
+                {
+                    CategoryName = result.CategoryName,
+                    TransationName = result.TransactionName,
+                    OperationDate = result.OperationDate.ToString("dd/MM/yyyy"),
+                    CategoryAmount = result.Total.ToString("F"),
+                    Earnings = earnings.ToString("F"),
+                    Expenses = expenses.ToString("F"),
+                    Diference = differences.ToString("F")
+                };
+
+                financeRegisters.Add(register);
+            }
+
+            return View(financeRegisters);
+        }
+
         [HttpPost]
         public IActionResult Filter(string[] filter)
         {
@@ -107,6 +162,29 @@ namespace SnackBarManager.Controllers
 
                 ViewBag.Transactions = _context.Transaction.ToList();
                 return View(finance);
+            }
+        }
+
+        [HttpPost]
+        public IActionResult CreateCategory(Category category)
+        {
+            if(ModelState.IsValid)
+            {
+                var categoryDB = new Category
+                {
+                    CategoryId = category.Name.ToLower(),
+                    Name = category.Name,
+                };
+
+                _context.Category.Add(categoryDB);
+
+                _context.SaveChanges();
+
+                return RedirectToAction("Index");
+            }
+            else
+            {
+                return View(category);
             }
         }
     }
